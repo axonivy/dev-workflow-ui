@@ -3,19 +3,21 @@ package ch.ivyteam.workflowui;
 import java.io.Serializable;
 import java.util.List;
 
+import jakarta.faces.view.ViewScoped;
+import jakarta.inject.Named;
+
 import org.apache.commons.lang3.StringUtils;
 import org.primefaces.model.menu.MenuModel;
 
 import ch.ivyteam.ivy.bpm.error.BpmError;
 import ch.ivyteam.ivy.dialog.execution.api.DialogInstance;
 import ch.ivyteam.ivy.request.EngineUriResolver;
+import ch.ivyteam.ivy.security.ISecurityContext;
 import ch.ivyteam.util.uri.UriChecker;
 import ch.ivyteam.workflowui.casemap.SidestepModel;
 import ch.ivyteam.workflowui.casemap.SidestepUtil;
 import ch.ivyteam.workflowui.util.TaskUtil;
 import ch.ivyteam.workflowui.util.UrlUtil;
-import jakarta.faces.view.ViewScoped;
-import jakarta.inject.Named;
 
 @ViewScoped
 @Named
@@ -84,6 +86,6 @@ public class FrameBean implements Serializable {
   }
 
   public String getBaseUrl() {
-    return EngineUriResolver.instance().external().resolve("designer").toString();
+    return EngineUriResolver.instance().external().resolve(ISecurityContext.current().contextPath()).toString();
   }
 }
