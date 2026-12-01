@@ -118,6 +118,19 @@ public class TaskModel {
         .canUserResumeTask(sessionUser.getUserToken()).wasSuccessful();
   }
 
+  public boolean canDelegate() {
+    return canDelegate(task);
+  }
+
+  public static boolean canDelegate(ITask task) {
+    if (!task.getState().isActive()) {
+      return false;
+    }
+
+    var user = ISession.current().getSessionUser();
+    return task.activator().isMember(user.getUserToken());
+  }
+
   public boolean canReset() {
     return EnumSet.of(TaskState.CREATED, TaskState.RESUMED, TaskState.PARKED, TaskState.READY_FOR_JOIN,
         TaskState.FAILED).contains(state);
