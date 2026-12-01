@@ -120,11 +120,20 @@ public class TasksDetailsBean implements Serializable {
 
   public void delegateTask() {
     var itask = loadTask();
+    if (!TaskModel.canDelegate(itask)) {
+      RedirectUtil.redirect();
+      return;
+    }
+
     var member = Ivy.security().members().find(delegateMember);
     if (member != null) {
       itask.responsibles().set(member);
       selectedTask = new TaskDetailModel(itask);
     }
+  }
+
+  public boolean canDelegate() {
+    return selectedTask.canDelegate();
   }
 
   public void redirectIfCantResume() {

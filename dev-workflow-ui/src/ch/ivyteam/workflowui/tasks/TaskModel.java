@@ -126,6 +126,21 @@ public class TaskModel {
         .canUserResumeTask(sessionUser.getUserToken()).wasSuccessful();
   }
 
+  public boolean canDelegate() {
+    return canDelegate(task);
+  }
+
+  public static boolean canDelegate(ITask task) {
+    if (!task.getState().isActive()) {
+      return false;
+    }
+
+    var session = ISession.current();
+    var userToken = session.getSessionUser().getUserToken();
+    return task.responsibles().all().stream()
+        .anyMatch(responsible -> responsible.get().isMember(userToken));
+  }
+
   public boolean canReset() {
     return EnumSet.of(TaskState.CREATED, TaskState.RESUMED, TaskState.PARKED, TaskState.READY_FOR_JOIN,
         TaskState.FAILED).contains(state);
