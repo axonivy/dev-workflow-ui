@@ -1,4 +1,4 @@
-const initPreview = (baseUrl = 'http://localhost:8080/designer') => {
+const initPreview = (baseUrl = 'http://localhost:8081') => {
   let previewAutoRefresh = JSON.parse(window.localStorage.getItem('preview-autorefresh')) ?? true;
   const iframe = document.getElementById('iFrame');
 
