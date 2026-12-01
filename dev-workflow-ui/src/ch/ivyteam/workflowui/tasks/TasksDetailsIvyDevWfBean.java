@@ -119,6 +119,11 @@ public class TasksDetailsIvyDevWfBean {
   }
 
   public void delegateTask() {
+    if (!canResume()) {
+      RedirectUtil.redirect();
+      return;
+    }
+
     var itask = loadTask();
     var member = Ivy.security().members().find(delegateMember);
     if (member != null) {
