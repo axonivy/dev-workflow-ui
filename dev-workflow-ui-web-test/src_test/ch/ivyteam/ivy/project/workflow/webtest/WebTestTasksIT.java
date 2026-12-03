@@ -10,10 +10,13 @@ import static com.codeborne.selenide.Condition.checked;
 import static com.codeborne.selenide.Condition.cssClass;
 import static com.codeborne.selenide.Condition.enabled;
 import static com.codeborne.selenide.Condition.exactText;
+import static com.codeborne.selenide.Condition.exist;
 import static com.codeborne.selenide.Condition.hidden;
 import static com.codeborne.selenide.Condition.text;
 import static com.codeborne.selenide.Condition.visible;
 import static com.codeborne.selenide.Selenide.$;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -49,7 +52,7 @@ class WebTestTasksIT {
   @Test
   void allTasksOnlyAdmin() {
     startTestProcess("1750C5211D94569D/HomePageTestData.ivp");
-    Navigation.openTask("Created task of HomePageTestData");
+    Navigation.openTask("Created task of HomePageTestData");	
     String taskId = $(By.id("taskId")).text();
     $(By.id("actionMenuForm:taskStartBtn")).shouldBe(enabled).click();
 
@@ -271,6 +274,77 @@ class WebTestTasksIT {
 
     $(By.id("delegateTaskForm:delegateProceedButton")).click();
     $(By.id("taskResponsible:userName")).shouldHave(text("testuser"));
+  }
+
+  @Test
+  void cannotDelegateAnotherUsersTaskWithOwnViewState() {
+    Navigation.openTask("Created task of TestData");
+    var victimTaskId = $(By.id("taskId")).getText();
+    $(By.id("actionMenuForm:taskActionsBtn")).click();
+    $(By.id("actionMenuForm:taskDelegateBtn")).shouldBe(visible).click();
+    PrimeUi.selectOne(By.id("delegateTaskForm:selectUserMenu")).selectItemByLabel("DeveloperTest");
+    $(By.id("delegateTaskForm:delegateProceedButton")).click();
+    $(By.id("taskResponsible:userName")).shouldHave(exactText("DeveloperTest"));
+
+    startTestProcess("1750C5211D94569D/TestData.ivp");
+    Navigation.openTask("Created task of TestData");
+    var ownTaskId = $(By.id("taskId")).getText();
+    assertNotEquals(victimTaskId, ownTaskId);
+    $(By.id("taskResponsible:userName")).shouldHave(exactText("Everybody"));
+
+    loginFromTable("testuser");
+    Navigation.openTasks();
+    $(By.id("tasksForm:tasks:showAllTasksSwitch")).shouldNot(exist);
+    openViewNoAssertion("task.xhtml", Map.of("id", victimTaskId));
+    assertCurrentUrlContains("home.xhtml");
+
+    openView("task.xhtml", Map.of("id", ownTaskId));
+    $(By.id("taskId")).shouldHave(exactText(ownTaskId));
+    postDelegationWithTaskId(victimTaskId);
+
+    openView("task.xhtml", Map.of("id", ownTaskId));
+    postDelegationWithTaskId(ownTaskId);
+
+    loginDeveloper();
+    openView("task.xhtml", Map.of("id", victimTaskId));
+    $(By.id("taskResponsible:userName")).shouldHave(exactText("DeveloperTest"));
+    openView("task.xhtml", Map.of("id", ownTaskId));
+    $(By.id("taskResponsible:userName")).shouldHave(exactText("testuser"));
+  }
+
+  private void postDelegationWithTaskId(String taskId) {
+    $(By.id("actionMenuForm:taskActionsBtn")).click();
+    $(By.id("actionMenuForm:taskDelegateBtn")).shouldBe(visible).click();
+    PrimeUi.selectOne(By.id("delegateTaskForm:selectUserMenu")).selectItemByLabel("testuser");
+
+    String response = Selenide.executeAsyncJavaScript("""
+        const done = arguments[arguments.length - 1];
+        const form = document.getElementById('delegateTaskForm');
+        const data = new URLSearchParams(new FormData(form));
+        if (!data.get('javax.faces.ViewState')) {
+          done('Missing JSF ViewState');
+          return;
+        }
+        const url = new URL(form.action, window.location.href);
+        url.searchParams.set('id', arguments[0]);
+        data.set('id', arguments[0]);
+        data.set('javax.faces.partial.ajax', 'true');
+        data.set('javax.faces.source', 'delegateTaskForm:delegateProceedButton');
+        data.set('javax.faces.partial.execute', 'delegateTaskForm');
+        data.set('javax.faces.partial.render', 'taskDetail');
+        data.set('delegateTaskForm:delegateProceedButton', 'delegateTaskForm:delegateProceedButton');
+        fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+            'Faces-Request': 'partial/ajax'
+          },
+          body: data
+        }).then(async response => done(response.status + ':' + await response.text()))
+          .catch(error => done('Request failed: ' + error.message));
+        """, taskId);
+    assertTrue(response.startsWith("200:") && response.contains("<partial-response")
+        && !response.contains("<error>"), response);
   }
 
   @Test
