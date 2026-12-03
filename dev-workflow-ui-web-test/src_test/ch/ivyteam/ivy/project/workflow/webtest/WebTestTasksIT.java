@@ -305,7 +305,7 @@ class WebTestTasksIT {
     postDelegationWithTaskId(taskId);
     Selenide.refresh();
     $(By.id("taskResponsible:userName")).shouldHave(exactText("testuser"));
-    $(By.id("actionMenuForm:taskStartBtn")).shouldNotBe(enabled);
+    $(By.id("actionMenuForm:taskStartBtn")).shouldHave(cssClass("ui-state-disabled"));
   }
 
   private void postDelegationWithTaskId(String taskId) {

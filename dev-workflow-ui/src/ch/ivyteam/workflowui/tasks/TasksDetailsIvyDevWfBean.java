@@ -10,6 +10,7 @@ import javax.faces.bean.ViewScoped;
 import org.primefaces.model.menu.MenuModel;
 
 import ch.ivyteam.ivy.environment.Ivy;
+import ch.ivyteam.ivy.security.IPermission;
 import ch.ivyteam.ivy.security.IRole;
 import ch.ivyteam.ivy.security.ISession;
 import ch.ivyteam.ivy.security.IUser;
@@ -18,6 +19,7 @@ import ch.ivyteam.ivy.workflow.IWorkflowContext;
 import ch.ivyteam.ivy.workflow.IWorkflowSession;
 import ch.ivyteam.ivy.workflow.TaskState;
 import ch.ivyteam.workflowui.casemap.SidestepUtil;
+import ch.ivyteam.workflowui.util.PermissionsUtil;
 import ch.ivyteam.workflowui.util.RedirectUtil;
 import ch.ivyteam.workflowui.util.ResponseHelper;
 import ch.ivyteam.workflowui.util.RoleUtil;
@@ -119,17 +121,30 @@ public class TasksDetailsIvyDevWfBean {
   }
 
   public void delegateTask() {
-    var itask = loadTask();
-    if (!TaskUtil.canResume(itask.uuid())) {
+    var task = selectedTaskId == null ? null : TaskUtil.getTaskById(selectedTaskId);
+    if (!canDelegate(task)) {
       RedirectUtil.redirect();
       return;
     }
 
     var member = Ivy.security().members().find(delegateMember);
     if (member != null) {
-      itask.setActivator(member);
-      selectedTask = new TaskDetailModel(itask);
+      task.setActivator(member);
+      selectedTask = new TaskDetailModel(task);
     }
+  }
+
+  private boolean canDelegate(ITask task) {
+    var session = ISession.current();
+    var user = session == null ? null : session.getSessionUser();
+    if (task == null || user == null || !PermissionsUtil.hasPermission(IPermission.TASK_WRITE_ACTIVATOR)) {
+      return false;
+    }
+
+    var token = user.getUserToken();
+    var worker = task.getWorkerUser();
+    return task.activator().isMember(token)
+        || (worker != null && worker.isMember(token, false));
   }
 
   public void redirectIfCantResume() {
