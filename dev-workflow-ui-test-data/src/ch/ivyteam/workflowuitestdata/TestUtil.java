@@ -27,6 +27,13 @@ public class TestUtil {
       securityDescriptor.grantPermission(TASK_READ_ALL, user);
       securityDescriptor.grantPermission(CASE_READ_ALL, user);
       securityDescriptor.grantPermission(WORKFLOW_EVENT_READ_ALL, user);
+
+      var taskReader = users.find("TaskReaderTest");
+      if (taskReader == null) {
+        taskReader = users.create("TaskReaderTest", "TaskReaderTest");
+      }
+      securityDescriptor.grantPermission(TASK_READ_ALL, taskReader);
+      securityDescriptor.grantPermission(CASE_READ_ALL, taskReader);
     });
   }
 

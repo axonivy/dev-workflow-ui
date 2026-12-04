@@ -1,6 +1,7 @@
 package ch.ivyteam.ivy.project.workflow.webtest;
 
 import static ch.ivyteam.ivy.project.workflow.webtest.util.WorkflowUiUtil.assertCurrentUrlContains;
+import static ch.ivyteam.ivy.project.workflow.webtest.util.WorkflowUiUtil.login;
 import static ch.ivyteam.ivy.project.workflow.webtest.util.WorkflowUiUtil.loginDeveloper;
 import static ch.ivyteam.ivy.project.workflow.webtest.util.WorkflowUiUtil.loginFromTable;
 import static ch.ivyteam.ivy.project.workflow.webtest.util.WorkflowUiUtil.openView;
@@ -14,6 +15,7 @@ import static com.codeborne.selenide.Condition.hidden;
 import static com.codeborne.selenide.Condition.text;
 import static com.codeborne.selenide.Condition.visible;
 import static com.codeborne.selenide.Selenide.$;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -21,6 +23,7 @@ import java.util.Map;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInfo;
 import org.openqa.selenium.By;
 
 import com.axonivy.ivy.webtest.IvyWebTest;
@@ -40,7 +43,7 @@ class WebTestTasksIT {
   }
 
   @BeforeEach
-  void beforeEach() {
+  void beforeEach(TestInfo testInfo) {
     loginDeveloper();
     startTestProcess("1750C5211D94569D/TestData.ivp");
     openView("home.xhtml");
@@ -271,6 +274,67 @@ class WebTestTasksIT {
 
     $(By.id("delegateTaskForm:delegateProceedButton")).click();
     $(By.id("taskResponsible:userName")).shouldHave(text("testuser"));
+  }
+
+  @Test
+  void taskReaderCannotDelegateTaskViaPost() {
+    loginFromTable("testuser");
+    Navigation.openTask("Created task of TestData");
+    var taskId = $(By.id("taskId")).getText();
+    $(By.id("taskResponsible:userName")).shouldHave(exactText("Everybody"));
+    $(By.id("actionMenuForm:taskStartBtn")).shouldBe(enabled);
+
+    $(By.id("actionMenuForm:taskActionsBtn")).click();
+    $(By.id("actionMenuForm:taskDelegateBtn")).shouldBe(visible).click();
+    PrimeUi.selectOne(By.id("delegateTaskForm:selectUserMenu")).selectItemByLabel("testuser");
+    $(By.id("delegateTaskForm:delegateProceedButton")).click();
+    Selenide.refresh();
+    $(By.id("taskResponsible:userName")).shouldHave(exactText("testuser"));
+    $(By.id("actionMenuForm:taskStartBtn")).shouldBe(enabled);
+
+    login("TaskReaderTest", "TaskReaderTest");
+    openViewNoAssertion("task.xhtml", Map.of("id", taskId));
+    var readerTaskId = $(By.id("taskId")).getText();
+    assertTrue(taskId.equals(readerTaskId));
+    postDelegationWithTaskId(taskId);
+
+    loginDeveloper();
+    openView("task.xhtml", Map.of("id", taskId));
+    $(By.id("taskResponsible:userName")).shouldHave(exactText("testuser"));
+  }
+
+  private void postDelegationWithTaskId(String taskId) {
+    String response = Selenide.executeAsyncJavaScript("""
+        const done = arguments[arguments.length - 1];
+        const viewState = document.querySelector('input[name="javax.faces.ViewState"]')?.value;
+        if (!viewState) {
+          throw new Error('JSF ViewState not found on the current page.');
+        }
+        const url = new URL(window.location.href);
+        url.searchParams.set('id', arguments[0]);
+        fetch(url, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'Faces-Request': 'partial/ajax'
+          },
+          body: new URLSearchParams({
+            'javax.faces.partial.ajax': 'true',
+            'javax.faces.source': 'delegateTaskForm:delegateProceedButton',
+            'javax.faces.partial.execute': '@all',
+            'javax.faces.partial.render': '@all',
+            'delegateTaskForm_SUBMIT': '1',
+            'delegateTaskForm:j_id_6d': 'true',
+            'delegateTaskForm:selectUserMenu_input': '#TaskReaderTest',
+            'delegateTaskForm:delegateProceedButton': 'delegateTaskForm:delegateProceedButton',
+            'id': arguments[0],
+            'javax.faces.ViewState': viewState
+          })
+        }).then(async response => done(response.status + ':' + await response.text()))
+          .catch(error => done('Request failed: ' + error.message));
+        """, taskId);
+    assertTrue(!response.startsWith("Request failed:") && !response.contains("<error>"), response);
   }
 
   @Test
