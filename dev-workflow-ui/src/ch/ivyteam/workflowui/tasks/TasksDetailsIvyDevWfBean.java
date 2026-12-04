@@ -121,16 +121,16 @@ public class TasksDetailsIvyDevWfBean {
   }
 
   public void delegateTask() {
-    var task = selectedTaskId == null ? null : TaskUtil.getTaskById(selectedTaskId);
-    if (!canDelegate(task)) {
+    var itask = loadTask();    
+	if (!canDelegate(itask)) {
       RedirectUtil.redirect();
       return;
     }
 
     var member = Ivy.security().members().find(delegateMember);
     if (member != null) {
-      task.setActivator(member);
-      selectedTask = new TaskDetailModel(task);
+    	itask.setActivator(member);
+      selectedTask = new TaskDetailModel(itask);
     }
   }
 

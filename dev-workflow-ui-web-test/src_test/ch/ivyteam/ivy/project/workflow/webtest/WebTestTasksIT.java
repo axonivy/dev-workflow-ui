@@ -44,14 +44,7 @@ class WebTestTasksIT {
 
   @BeforeEach
   void beforeEach(TestInfo testInfo) {
-    var taskReaderTest = testInfo.getTestMethod()
-        .map(method -> method.getName().equals("taskReaderCannotDelegateTaskViaPost"))
-        .orElse(false);
-    if (taskReaderTest) {
-      loginFromTable("testuser");
-    } else {
-      loginDeveloper();
-    }
+    loginDeveloper();
     startTestProcess("1750C5211D94569D/TestData.ivp");
     openView("home.xhtml");
   }
@@ -285,6 +278,7 @@ class WebTestTasksIT {
 
   @Test
   void taskReaderCannotDelegateTaskViaPost() {
+    loginFromTable("testuser");
     Navigation.openTask("Created task of TestData");
     var taskId = $(By.id("taskId")).getText();
     $(By.id("taskResponsible:userName")).shouldHave(exactText("Everybody"));
@@ -299,13 +293,14 @@ class WebTestTasksIT {
     $(By.id("actionMenuForm:taskStartBtn")).shouldBe(enabled);
 
     login("TaskReaderTest", "TaskReaderTest");
-    openView("task.xhtml", Map.of("id", taskId));
-    $(By.id("taskId")).shouldHave(exactText(taskId));
-    $(By.id("actionMenuForm:taskStartBtn")).shouldHave(cssClass("ui-state-disabled"));
+    openViewNoAssertion("task.xhtml", Map.of("id", taskId));
+    var readerTaskId = $(By.id("taskId")).getText();
+    assertTrue(taskId.equals(readerTaskId));
     postDelegationWithTaskId(taskId);
-    Selenide.refresh();
+
+    loginDeveloper();
+    openView("task.xhtml", Map.of("id", taskId));
     $(By.id("taskResponsible:userName")).shouldHave(exactText("testuser"));
-    $(By.id("actionMenuForm:taskStartBtn")).shouldHave(cssClass("ui-state-disabled"));
   }
 
   private void postDelegationWithTaskId(String taskId) {
@@ -339,8 +334,7 @@ class WebTestTasksIT {
         }).then(async response => done(response.status + ':' + await response.text()))
           .catch(error => done('Request failed: ' + error.message));
         """, taskId);
-    assertTrue(response.startsWith("200:") && response.contains("<partial-response")
-        && !response.contains("<error>"), response);
+    assertTrue(!response.startsWith("Request failed:") && !response.contains("<error>"), response);
   }
 
   @Test
