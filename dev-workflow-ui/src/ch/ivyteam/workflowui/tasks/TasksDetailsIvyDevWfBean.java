@@ -120,11 +120,25 @@ public class TasksDetailsIvyDevWfBean {
 
   public void delegateTask() {
     var itask = loadTask();
+    if (!canDelegate(itask)) {
+      RedirectUtil.redirect();
+      return;
+    }
+
     var member = Ivy.security().members().find(delegateMember);
     if (member != null) {
       itask.setActivator(member);
       selectedTask = new TaskDetailModel(itask);
     }
+  }
+
+  public boolean canDelegate() {
+    return canDelegate(loadTask());
+  }
+
+  private boolean canDelegate(ITask task) {
+    var user = ISession.current().getSessionUser();
+    return task.activator().isMember(user.getUserToken());
   }
 
   public void redirectIfCantResume() {

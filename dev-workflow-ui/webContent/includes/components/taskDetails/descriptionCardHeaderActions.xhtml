@@ -30,7 +30,7 @@
           disabled="#{!task.canReset()}" id="taskResetBtn"
           icon="si si-road-sign-u-turn-left" />
         <p:menuitem value="Delegate" onclick="PF('delegateTaskModal').show()" id="taskDelegateBtn"
-          disabled="#{!task.state.active}" icon="si si-move-to-bottom" />
+          disabled="#{!tasksDetailsIvyDevWfBean.canDelegate()}" icon="si si-move-to-bottom" />
         <p:menuitem value="Park" actionListener="#{tasksDetailsIvyDevWfBean.park()}" update="taskDetail, workflowEvents:workflowEvents, @form" id="taskParkBtn"
           disabled="#{!task.canPark()}" icon="si si-road-sign-u-turn-right" />
         <p:menuitem value="Destroy" actionListener="#{tasksDetailsIvyDevWfBean.destroy()}" update="taskDetail, workflowEvents:workflowEvents, @form"
