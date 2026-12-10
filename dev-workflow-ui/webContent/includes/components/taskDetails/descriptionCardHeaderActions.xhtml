@@ -30,7 +30,7 @@
           disabled="#{!task.canReset()}" id="taskResetBtn"
           icon="ti ti-arrow-back-up" />
         <p:menuitem value="#{ivy.cm.co('/common/delegate')}" onclick="PF('delegateTaskModal').show()" id="taskDelegateBtn"
-          disabled="#{!tasksDetailsIvyDevWfBean.canDelegate()}" icon="ti ti-arrow-big-down-lines" />
+          disabled="#{!tasksDetailsBean.canDelegate()}" icon="ti ti-arrow-big-down-lines" />
         <p:menuitem value="#{ivy.cm.co('/common/park')}" actionListener="#{tasksDetailsBean.park()}" update="taskDetail, workflowEvents:workflowEvents, @form" id="taskParkBtn"
           disabled="#{!task.canPark()}" icon="ti ti-arrow-forward-up" />
         <p:menuitem value="#{ivy.cm.co('/common/destroy')}" actionListener="#{tasksDetailsBean.destroy()}" update="taskDetail, workflowEvents:workflowEvents, @form"
