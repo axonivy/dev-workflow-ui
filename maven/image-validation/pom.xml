@@ -16,7 +16,9 @@
   <properties>
     <test.target.dir>${project.basedir}/../../dev-workflow-ui-web-test/target/</test.target.dir>
     <screenshotArtifactId>dev-workflow-ui-screenshots</screenshotArtifactId>
-    <ref.screenshot.build>master</ref.screenshot.build>
+    <!-- Feature branches use a stable baseline from this release line. Jenkins also counts unstable runs as successful. -->
+    <ref.screenshot.build>release%252F14.0</ref.screenshot.build>
+    <ref.screenshot.run>lastStableBuild</ref.screenshot.run>
     <img.similarity>92</img.similarity>
   </properties>
 
@@ -40,7 +42,7 @@
             <configuration>
               <target>
                 <get
-                  src="https://jenkins.ivyteam.io/job/dev-workflow-ui_screenshots/job/${ref.screenshot.build}/lastSuccessfulBuild/artifact/dev-workflow-ui-web-test/target/docu/screenshots/*zip*/screenshots.zip"
+                  src="https://jenkins.ivyteam.io/job/dev-workflow-ui_screenshots/job/${ref.screenshot.build}/${ref.screenshot.run}/artifact/dev-workflow-ui-web-test/target/docu/screenshots/*zip*/screenshots.zip"
                   dest="${project.build.directory}"
                   ignoreerrors="true" />
                 <unzip dest="${project.build.directory}">
