@@ -276,6 +276,34 @@ class WebTestTasksIT {
   }
 
   @Test
+  void delegateButtonDisabledForNonActivator() {
+    loginFromTable("testuser");
+    Navigation.openTask("Created task of TestData");
+    var taskId = $(By.id("taskId")).getText();
+    $(By.id("taskResponsible:userName")).shouldHave(exactText("Everybody"));
+
+    $(By.id("actionMenuForm:taskActionsBtn")).click();
+    $(By.id("actionMenuForm:taskDelegateBtn")).shouldBe(visible).click();
+    PrimeUi.selectOne(By.id("delegateTaskForm:selectUserMenu"))
+        .selectItemByLabel("testuser");
+    $(By.id("delegateTaskForm:delegateProceedButton")).click();
+    $(By.id("taskResponsible:userName")).shouldHave(exactText("testuser"));
+
+    loginDeveloper();
+    openViewNoAssertion("task.xhtml", Map.of("id", taskId));
+    $(By.id("taskId")).shouldHave(exactText(taskId));
+    $(By.id("taskResponsible:userName")).shouldHave(exactText("testuser"));
+    $(By.id("actionMenuForm:taskStartBtn"))
+        .shouldHave(cssClass("ui-state-disabled"));
+
+    $(By.id("actionMenuForm:taskActionsBtn")).click();
+    $(By.id("actionMenuForm:taskDelegateBtn"))
+        .shouldBe(visible)
+        .shouldHave(cssClass("ui-state-disabled"));
+    $(By.id("delegateTaskDialog")).shouldNotBe(visible);
+  }
+
+  @Test
   void clearDelayOnTask() {
     startTestProcess("1750C5211D94569D/DelayedTestTask.ivp");
     Navigation.openTask("Created delayed task");
