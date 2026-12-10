@@ -18,8 +18,13 @@ pipeline {
       steps {
         script {
           def common = load 'build/build.groovy'
-          def mvnArgs = "-Dref.screenshot.build='${getScreenshotRefBranch()}' -Pscreenshots "
-          common.buildIntegration(mvnArgs);
+          def mvnArgs = '-Pscreenshots'
+          def previousBuild = isReleasingBranch() ? currentBuild.previousSuccessfulBuild : null
+          if (previousBuild != null) {
+            def refBranch = env.BRANCH_NAME.replace('/', '%252F')
+            mvnArgs += " -Dref.screenshot.build='${refBranch}' -Dref.screenshot.run=${previousBuild.number}"
+          }
+          common.buildIntegration(mvnArgs)
 
           archiveArtifacts '**/target/docu/**/*, **/target/*.html'
           recordIssues filters: [includeType('screenshot-html-plugin:compare-images')], tools: [mavenConsole(name: 'Image', id: 'image-warnings')],
@@ -29,11 +34,4 @@ pipeline {
       }
     }
   }
-}
-
-def getScreenshotRefBranch() {
-  if (isReleasingBranch() && currentBuild.previousSuccessfulBuild != null) {
-    return env.BRANCH_NAME.replace('/', '%252F')
-  }
-  return 'master'
 }
