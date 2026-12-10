@@ -6,6 +6,7 @@ import java.util.Map;
 
 import javax.faces.bean.ManagedBean;
 import javax.faces.bean.ViewScoped;
+import javax.faces.event.PhaseEvent;
 
 import org.primefaces.PrimeFaces;
 import org.primefaces.model.DialogFrameworkOptions;
@@ -48,7 +49,10 @@ public class NotesBean {
     return List.of();
   }
 
-  public void redirectIfCantResume() {
+  public void redirectIfCantResume(PhaseEvent event) {
+    if (workflowItem == null && RedirectUtil.viewParamsPending(event)) {
+      return;
+    }
     if (workflowItem == null || !workflowItem.canResume()) {
       RedirectUtil.redirect();
     }

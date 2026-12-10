@@ -10,8 +10,7 @@
 <h:body>
   <ui:composition template="../includes/template/template.xhtml">
     <ui:define name="content">
-      <f:event type="preRenderView"
-        listener="#{loginIvyDevWfBean.redirectIfNotLoggedIn}" />
+      <f:view beforePhase="#{loginIvyDevWfBean.redirectIfNotLoggedIn()}" />
 
       <div class="card ui-fluid">
         <h4>Profile</h4>
