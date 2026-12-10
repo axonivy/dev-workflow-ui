@@ -8,6 +8,7 @@ import java.io.Serializable;
 import java.util.Arrays;
 import java.util.List;
 
+import jakarta.faces.event.PhaseEvent;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Named;
 
@@ -169,7 +170,10 @@ public class CasesDetailsBean implements Serializable {
     return processPreviewLink;
   }
 
-  public void redirectIfCantAccess() {
+  public void redirectIfCantAccess(PhaseEvent event) {
+    if (selectedCase == null && RedirectUtil.viewParamsPending(event)) {
+      return;
+    }
     if (!canAccess()) {
       RedirectUtil.redirect();
     }

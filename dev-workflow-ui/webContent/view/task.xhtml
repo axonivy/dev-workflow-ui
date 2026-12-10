@@ -12,7 +12,7 @@
 
   <ui:composition template="../includes/template/template.xhtml">
     <ui:define name="content">
-      <f:event type="preRenderView" listener="#{tasksDetailsBean.redirectIfCantResume}" />
+      <f:view beforePhase="#{tasksDetailsBean.redirectIfCantResume}" />
 
       <div class="layout-dashboard">
         <div class="info-banner-wrapper">

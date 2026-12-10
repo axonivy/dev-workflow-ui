@@ -9,11 +9,17 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.PhaseEvent;
+import jakarta.faces.event.PhaseId;
 
 import ch.ivyteam.util.uri.UriChecker;
 import ch.ivyteam.workflowui.util.url.Page;
 
 public final class RedirectUtil {
+
+  public static boolean viewParamsPending(PhaseEvent event) {
+    return event.getPhaseId().getOrdinal() < PhaseId.INVOKE_APPLICATION.getOrdinal();
+  }
 
   public static void redirect() {
     redirect(Page.HOME);

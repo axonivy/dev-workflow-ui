@@ -5,6 +5,7 @@ import java.util.Date;
 import java.util.EnumSet;
 import java.util.List;
 
+import jakarta.faces.event.PhaseEvent;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Named;
 
@@ -136,7 +137,10 @@ public class TasksDetailsBean implements Serializable {
     return selectedTask.canDelegate();
   }
 
-  public void redirectIfCantResume() {
+  public void redirectIfCantResume(PhaseEvent event) {
+    if (selectedTask == null && RedirectUtil.viewParamsPending(event)) {
+      return;
+    }
     if (!canResume()) {
       RedirectUtil.redirect();
     }
