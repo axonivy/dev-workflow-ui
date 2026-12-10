@@ -263,6 +263,7 @@ class WebTestTasksIT {
   @Test
   void delegateTask() {
     startTestProcess("1750C5211D94569D/TestData.ivp");
+    loginFromTable("testuser");
     Navigation.openTask("Created task of TestData");
     $(By.id("taskResponsibles:0:taskResponsible:userName")).shouldBe(exactText("Everybody"));
 
@@ -272,7 +273,7 @@ class WebTestTasksIT {
     PrimeUi.selectOne(By.id("delegateTaskForm:selectUserMenu")).selectItemByLabel("testuser");
 
     $(By.id("delegateTaskForm:delegateProceedButton")).click();
-    $(By.id("taskResponsibles:0:taskResponsible:userNameLink")).shouldHave(text("testuser"));
+    $(By.id("taskResponsibles:0:taskResponsible:userName")).shouldHave(text("testuser"));
   }
 
   @Test
@@ -280,19 +281,19 @@ class WebTestTasksIT {
     loginFromTable("testuser");
     Navigation.openTask("Created task of TestData");
     var taskId = $(By.id("taskId")).getText();
-    $(By.id("taskResponsible:userName")).shouldHave(exactText("Everybody"));
+    $(By.id("taskResponsibles:0:taskResponsible:userName")).shouldHave(exactText("Everybody"));
 
     $(By.id("actionMenuForm:taskActionsBtn")).click();
     $(By.id("actionMenuForm:taskDelegateBtn")).shouldBe(visible).click();
     PrimeUi.selectOne(By.id("delegateTaskForm:selectUserMenu"))
         .selectItemByLabel("testuser");
     $(By.id("delegateTaskForm:delegateProceedButton")).click();
-    $(By.id("taskResponsible:userName")).shouldHave(exactText("testuser"));
+    $(By.id("taskResponsibles:0:taskResponsible:userName")).shouldHave(exactText("testuser"));
 
     loginDeveloper();
     openViewNoAssertion("task.xhtml", Map.of("id", taskId));
     $(By.id("taskId")).shouldHave(exactText(taskId));
-    $(By.id("taskResponsible:userName")).shouldHave(exactText("testuser"));
+    $(By.id("taskResponsibles:0:taskResponsible:userNameLink")).shouldHave(exactText("testuser"));
     $(By.id("actionMenuForm:taskStartBtn"))
         .shouldHave(cssClass("ui-state-disabled"));
 
