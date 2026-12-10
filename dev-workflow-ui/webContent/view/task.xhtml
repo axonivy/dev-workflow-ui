@@ -63,7 +63,7 @@
       <jc:processViewer id="processViewer" title="Process of: #{tasksDetailsIvyDevWfBean.selectedTask.name}"
         link="#{tasksDetailsIvyDevWfBean.viewerLink}" />
 
-      <p:dialog header="Delegate task" id="delegateTaskDialog" widgetVar="delegateTaskModal" modal="true" width="400">
+      <p:dialog rendered="#{tasksDetailsIvyDevWfBean.canDelegate()}" header="Delegate task" id="delegateTaskDialog" widgetVar="delegateTaskModal" modal="true" width="400">
         <h:form id="delegateTaskForm">
           <h:outputText value="Delegate the task to a specified user or group" />
           <h:panelGroup id="delegateElements" layout="block" styleClass="ui-fluid">
