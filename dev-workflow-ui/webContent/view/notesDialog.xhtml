@@ -36,7 +36,7 @@
   <f:viewParam name="id" value="#{notesBean.id}" />
 </f:metadata>
 <h:body class="body-hd #{ivyFreyaTheme.mode}">
-  <f:event type="preRenderView" listener="#{notesBean.redirectIfCantResume}" />
+  <f:view beforePhase="#{notesBean.redirectIfCantResume}" />
   <ui:include src="/ivy-form/layouts/includes/progress-loader.xhtml" />
   <div id="content" class="container frame">
     <ui:insert name="content">

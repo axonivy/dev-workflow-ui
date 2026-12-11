@@ -4,12 +4,18 @@ import java.io.IOException;
 import java.net.URI;
 
 import javax.faces.context.FacesContext;
+import javax.faces.event.PhaseEvent;
+import javax.faces.event.PhaseId;
 import javax.servlet.http.HttpServletRequest;
 
 import ch.ivyteam.util.uri.UriChecker;
 
 public class RedirectUtil {
   private static RedirectHandler handler = new DefaultHandler();
+
+  public static boolean viewParamsPending(PhaseEvent event) {
+    return event.getPhaseId().getOrdinal() < PhaseId.INVOKE_APPLICATION.getOrdinal();
+  }
 
   public static void redirect() {
     redirect("home.xhtml");

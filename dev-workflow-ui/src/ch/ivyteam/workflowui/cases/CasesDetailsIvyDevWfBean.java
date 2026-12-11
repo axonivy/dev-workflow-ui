@@ -9,6 +9,7 @@ import java.util.List;
 
 import javax.faces.bean.ManagedBean;
 import javax.faces.bean.ViewScoped;
+import javax.faces.event.PhaseEvent;
 
 import org.apache.commons.lang3.StringUtils;
 import org.primefaces.model.menu.MenuModel;
@@ -170,7 +171,10 @@ public class CasesDetailsIvyDevWfBean {
     return processPreviewLink;
   }
 
-  public void redirectIfCantAccess() {
+  public void redirectIfCantAccess(PhaseEvent event) {
+    if (selectedCase == null && RedirectUtil.viewParamsPending(event)) {
+      return;
+    }
     if (!canAccess()) {
       RedirectUtil.redirect();
     }
