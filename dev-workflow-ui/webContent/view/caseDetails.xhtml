@@ -12,6 +12,8 @@
 
   <ui:composition template="../includes/template/template.xhtml">
     <ui:define name="content">
+      <f:view beforePhase="#{casesDetailsIvyDevWfBean.redirectIfCantAccess}" />
+
       <div class="layout-dashboard">
         <div class="p-grid">
           <div class="p-col-12 p-lg-8">
