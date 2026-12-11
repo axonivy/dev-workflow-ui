@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import jakarta.faces.event.PhaseEvent;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Named;
 
@@ -49,7 +50,10 @@ public class NotesBean implements Serializable {
     return List.of();
   }
 
-  public void redirectIfCantResume() {
+  public void redirectIfCantResume(PhaseEvent event) {
+    if (workflowItem == null && RedirectUtil.viewParamsPending(event)) {
+      return;
+    }
     if (workflowItem == null || !workflowItem.canResume()) {
       RedirectUtil.redirect();
     }

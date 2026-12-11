@@ -12,7 +12,7 @@
 
   <ui:composition template="../includes/template/template.xhtml">
     <ui:define name="content">
-      <f:event type="preRenderView" listener="#{casesDetailsBean.redirectIfCantAccess}" />
+      <f:view beforePhase="#{casesDetailsBean.redirectIfCantAccess}" />
 
       <div class="layout-dashboard">
         <div class="grid">
