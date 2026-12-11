@@ -5,6 +5,7 @@ import java.util.List;
 
 import javax.faces.bean.ManagedBean;
 import javax.faces.bean.ViewScoped;
+import javax.faces.event.PhaseEvent;
 
 import org.primefaces.model.menu.MenuModel;
 
@@ -118,7 +119,10 @@ public class TasksDetailsIvyDevWfBean {
     }
   }
 
-  public void redirectIfCantResume() {
+  public void redirectIfCantResume(PhaseEvent event) {
+    if (selectedTask == null && RedirectUtil.viewParamsPending(event)) {
+      return;
+    }
     if (!canResume()) {
       RedirectUtil.redirect();
     }

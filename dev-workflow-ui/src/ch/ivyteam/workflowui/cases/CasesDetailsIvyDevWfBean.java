@@ -9,6 +9,7 @@ import java.util.List;
 
 import javax.faces.bean.ManagedBean;
 import javax.faces.bean.ViewScoped;
+import javax.faces.event.PhaseEvent;
 
 import org.apache.commons.lang3.StringUtils;
 import org.primefaces.model.menu.MenuModel;
@@ -26,7 +27,9 @@ import ch.ivyteam.workflowui.document.DocumentModel;
 import ch.ivyteam.workflowui.tasks.TaskModel;
 import ch.ivyteam.workflowui.tasks.WorkflowEventModel;
 import ch.ivyteam.workflowui.util.CaseUtil;
+import ch.ivyteam.workflowui.util.RedirectUtil;
 import ch.ivyteam.workflowui.util.TaskUtil;
+import ch.ivyteam.workflowui.util.UserUtil;
 import ch.ivyteam.workflowui.util.ViewerUtil;
 
 @ManagedBean
@@ -74,6 +77,27 @@ public class CasesDetailsIvyDevWfBean {
 
   private String generateProcessPreviewLink() {
     return ProcessViewer.of(selectedCase).url().mode(PREVIEW).zoom(75).toWebLink().get();
+  }
+
+  public void redirectIfCantAccess(PhaseEvent event) {
+    if (selectedCase == null && RedirectUtil.viewParamsPending(event)) {
+      return;
+    }
+    if (!canAccess()) {
+      RedirectUtil.redirect();
+    }
+  }
+
+  private boolean canAccess() {
+    if (selectedCase == null || !UserUtil.isLoggedIn()) {
+      return false;
+    }
+    if (UserUtil.isAdmin()) {
+      return true;
+    }
+    return CaseQuery.create().where().caseId().isEqual(selectedCase.getId())
+        .and().currentUserIsInvolved()
+        .executor().count() > 0;
   }
 
   public ICase getCaseById(long id) {
