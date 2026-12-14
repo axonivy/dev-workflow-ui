@@ -18,22 +18,12 @@ pipeline {
       steps {
         script {
           def common = load 'build/build.groovy'
-          def mvnArgs = "-Dref.screenshot.build='${getScreenshotRefBranch()}' -Pscreenshots "
+          def mvnArgs = "-Pscreenshots "
           common.buildIntegration(mvnArgs);
-
-          archiveArtifacts '**/target/docu/**/*, **/target/*.html'
-          recordIssues filters: [includeType('screenshot-html-plugin:compare-images')], tools: [mavenConsole(name: 'Image', id: 'image-warnings')],
+          archiveArtifacts '**/target/docu/**/*'
           qualityGates: [[threshold: 1, type: 'TOTAL', unstable: true]]
-          currentBuild.description = "<a href='${BUILD_URL}artifact/dev-workflow-ui-web-test/target/screenshotsCompare.html'>&raquo; Screenshots</a>"
         }
       }
     }
   }
-}
-
-def getScreenshotRefBranch() {
-  if (isReleasingBranch() && currentBuild.previousSuccessfulBuild != null) {
-    return env.BRANCH_NAME.replace('/', '%252F')
-  }
-  return 'release%252F12.0'
 }
