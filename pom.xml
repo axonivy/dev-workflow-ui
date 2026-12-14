@@ -23,7 +23,6 @@
     <module>maven/config/iar</module>
     <module>maven/deploy</module>
     <module>maven/dev-workflow-ui-screenshots</module>
-    <module>maven/image-validation</module>
   </modules>
 
 </project>
