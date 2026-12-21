@@ -13,8 +13,6 @@ pipeline {
 
   parameters {
     string(name: 'engineSource', defaultValue: 'https://product.ivyteam.io', description: 'Engine page url')
-    booleanParam(name: 'deployScreenshots', defaultValue: false, description: 'Deploy new screenshots')
-    string(name: 'deployToEngineUrl', defaultValue: 'https://nightly-10.demo.ivyteam.io', description: 'Deploy to engine (e.g. see: https://demo.ivyteam.io)')
   }
 
   environment {
@@ -72,54 +70,6 @@ pipeline {
       }
     }
 
-    stage('verify screenshots') {
-      agent {
-        dockerfile {
-          reuseNode true
-          dir 'build'
-          filename 'Dockerfile'
-        }
-      }
-      when {
-        expression { return !params.deployScreenshots }
-      }
-      steps {
-        script {
-          maven cmd: 'clean verify ' +
-                  '-f maven/image-validation/pom.xml ' +
-                  '-Dmaven.test.failure.ignore=true ' +
-                  '-Dimg.similarity=' + env.imgSimilarity
-
-          archiveArtifacts '**/target/docu/**/*'
-          archiveArtifacts '**/target/*.html'
-          testFailsCount = (env.BRANCH_NAME == 'master') ? 1 : 2
-          recordIssues filters: [includeType('screenshot-html-plugin:compare-images')], tools: [mavenConsole(name: 'Image', id: 'image-warnings')], unstableNewAll: testFailsCount,
-          qualityGates: [[threshold: testFailsCount, type: 'TOTAL', unstable: true]]
-        }
-      }
-    }
-
-    stage('verify screenshots manually') {
-      when {
-        expression { isReleaseOrMasterBranch() }
-        not {
-          triggeredBy 'TimerTrigger'
-        }
-      }
-      steps {
-        script{
-          if (currentBuild.currentResult == 'FAILURE') {
-            timeout(time: 10, unit: 'MINUTES')
-            {
-              manualDeploy = input(
-                message: 'Screenshot comparison failed. Please check them manually.', parameters: [
-                [$class: 'BooleanParameterDefinition', defaultValue: false, description: '', name: 'Deploy screenshots?']])
-            }
-          }
-        }
-      }
-    }
-
     stage('deploy maven') {
       agent {
         dockerfile {
@@ -134,35 +84,6 @@ pipeline {
       steps {
         script {
           maven cmd: "deploy -Dmaven.test.skip=true -Divy.engine.version='[10.0.0, 10.1.0)'"
-        }
-      }
-    }
-
-    stage('deploy to engine') {
-      agent {
-        dockerfile {
-          reuseNode true
-          dir 'build'
-          filename 'Dockerfile'
-        }
-      }
-      when {
-        expression { !params.deployToEngineUrl.isEmpty()}
-      }
-      steps {
-        script {
-          def deployToEngineUrl = params.deployToEngineUrl
-          def deployApplicationName = ("dev-workflow-ui_" + env.BRANCH_NAME.replaceAll("%2F","_").replaceAll("/","_").replaceAll("\\.","_")).take(40)
-
-          catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
-            maven cmd: 'install -P deploy-to-engine ' +
-                       "-Divy.engine.version='[10.0.0, 10.1.0)' " +
-                       "-DskipDeployToEngine=false " +
-                       "-DdeployToEngineUrl=${deployToEngineUrl} " +
-                       "-DdeployApplicationName=${deployApplicationName} " +
-                       "-Dmaven.test.skip=true -Dmaven.deploy.skip=true "
-            currentBuild.description += "<a href='${deployToEngineUrl}/${deployApplicationName}/faces/view/dev-workflow-ui/home.xhtml'>&raquo; Demo</a>"
-          }
         }
       }
     }
