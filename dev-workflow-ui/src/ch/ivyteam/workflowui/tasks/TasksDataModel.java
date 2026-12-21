@@ -62,7 +62,7 @@ public class TasksDataModel extends LazyDataModel<TaskModel> {
   }
 
   private void applyEagerlyFetch(TaskQuery taskQuery) {
-    taskQuery = taskQuery
+    taskQuery
         .eagerlyFetch().tasks().nameAndDescription()
         .eagerlyFetch().tasks().responsibles()
         .eagerlyFetch().cases().data();
@@ -80,7 +80,8 @@ public class TasksDataModel extends LazyDataModel<TaskModel> {
   }
 
   @SuppressWarnings("unused")
-  protected void applyCustomFilter(TaskQuery taskQuery) {}
+  protected void applyCustomFilter(TaskQuery taskQuery) {
+  }
 
   private void checkIfShowAll(TaskQuery taskQuery) {
     if (!isShowAll()) {
@@ -107,7 +108,8 @@ public class TasksDataModel extends LazyDataModel<TaskModel> {
       try {
         long taskId = Long.parseLong(filter);
         baseQuery = baseQuery.or().taskId().isEqual(taskId);
-      } catch (NumberFormatException _) {}
+      } catch (NumberFormatException _) {
+      }
 
       query.where().and(baseQuery
           .or().uuid().isEqual(filter)
